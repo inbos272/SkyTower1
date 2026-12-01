@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Sky Tower · Aurora</title>
+<meta name="description" content="Sky Tower — climb an endless tower, outrun the rising lava, and race rivals. Works offline.">
+<meta name="theme-color" content="#141a46">
+<!-- "only light": phones' automatic dark mode (Chrome, Samsung Internet) must not recolor the game -->
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<meta name="format-detection" content="telephone=no">
+<meta name="supported-color-schemes" content="light only">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sky Tower">
+<meta name="application-name" content="Sky Tower">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="ui">
+  <!-- MAIN MENU -->
+  <section id="menu" class="screen hidden">
+    <div class="menu-aurora" aria-hidden="true"></div>
+    <div class="menu-top">
+      <button id="btnMissions" class="icon-btn emoji-btn" data-i18n-aria="ms2.title">📋<i id="missionBadge" class="badge hidden"></i></button>
+      <button id="btnDaily" class="icon-btn emoji-btn" data-i18n-aria="daily.title">🎁<i id="dailyBadge" class="badge hidden"></i></button>
+      <button id="btnRank" class="icon-btn emoji-btn" data-i18n-aria="rank.title">🏆</button>
+    </div>
+    <header class="logo">
+      <span class="logo-small">SKY</span>
+      <span class="logo-big">TOWER</span>
+      <span class="logo-ed">AURORA EDITION</span>
+      <span class="logo-pill" data-i18n="menu.tag"></span>
+    </header>
+    <div class="menu-stats">
+      <div class="chip"><small data-i18n="menu.best"></small><b id="mBest">0</b></div>
+      <div class="chip"><small data-i18n="menu.coins"></small><b><i class="coin"></i><span id="mCoins">0</span></b></div>
+    </div>
+    <div class="menu-actions">
+      <button id="btnPlay" class="btn btn-play"><span data-i18n="menu.play"></span><i class="play-shine"></i></button>
+      <div class="menu-duo">
+        <button id="btnTA" class="btn btn-race btn-ta"><span class="race-main"><svg viewBox="0 0 24 24"><path d="M9 1.5h6v2.2H9z"/><path d="M12 5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zm0 2.4a6.1 6.1 0 1 1 0 12.2 6.1 6.1 0 0 1 0-12.2zm-1.2 1.8v4.9l3.9 2.3 1.2-2-2.7-1.6V9.2z"/></svg><span data-i18n="ta.title"></span></span><small id="mTASub"></small></button>
+        <button id="btnVersus" class="btn btn-race"><span class="race-main"><svg viewBox="0 0 24 24"><path d="M5 3h2v18H5zm3 1h11l-2.5 4L19 12H8z"/></svg><span data-i18n="menu.versus"></span></span><small id="mVersusSub"></small></button>
+      </div>
+      <div class="menu-row">
+        <button id="btnCustom" class="btn btn-sub"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c.6-5 4-7.4 8-7.4s7.4 2.4 8 7.4z"/></svg><span data-i18n="menu.char"></span></button>
+        <button id="btnShop" class="btn btn-sub"><svg viewBox="0 0 24 24"><path d="M5 9h14l-1.2 11.2H6.2zM8.5 9V7a3.5 3.5 0 0 1 7 0v2h-2V7a1.5 1.5 0 0 0-3 0v2z"/></svg><span data-i18n="menu.shop"></span></button>
+        <button id="btnSettings" class="btn btn-sub"><svg viewBox="0 0 24 24"><path d="M3 7h9.2a3 3 0 0 1 5.6 0H21v2h-3.2a3 3 0 0 1-5.6 0H3zm0 8h3.2a3 3 0 0 1 5.6 0H21v2h-9.2a3 3 0 0 1-5.6 0H3z"/></svg><span data-i18n="menu.settings"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME HUD -->
+  <section id="hud" class="screen hidden">
+    <div id="lavaGlow"></div>
+    <div id="tags"></div>
+    <div class="ctl" id="ctlMove">
+      <div class="dpad">
+        <div id="btnLeft" class="dir"><svg viewBox="0 0 24 24"><path d="M15.6 3.6L7 12l8.6 8.4 2.4-2.4L11.8 12 18 6z"/></svg></div>
+        <div id="btnRight" class="dir"><svg viewBox="0 0 24 24"><path d="M8.4 3.6L17 12l-8.6 8.4L6 18l6.2-6L6 6z"/></svg></div>
+      </div>
+      <div id="stickBase"><div id="stickKnob"></div></div>
+    </div>
+    <div class="ctl" id="ctlJump"><div id="jumpBtn"><svg viewBox="0 0 24 24"><path d="M12 4l8 9h-5v7H9v-7H4z"/></svg></div></div>
+    <div class="hud-top">
+      <button id="btnPause" class="icon-btn" data-i18n-aria="hud.pause"><svg viewBox="0 0 24 24"><rect x="6" y="4" width="4.4" height="16" rx="1.4"/><rect x="13.6" y="4" width="4.4" height="16" rx="1.4"/></svg></button>
+      <button id="btnLeave" class="icon-btn" data-i18n-aria="leave.title"><svg viewBox="0 0 24 24"><path d="M10 3h9a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-9v-2.4h8.6V5.4H10z"/><path d="M9.6 7.2l1.7 1.7-1.9 1.9H16v2.4H9.4l1.9 1.9-1.7 1.7L4.8 12z"/></svg></button>
+      <div class="hud-floor"><span id="hFloor">0</span><small data-i18n="unit.floor"></small></div>
+      <div class="hud-right">
+        <div class="hud-coins"><i class="coin"></i><span id="hCoins">0</span></div>
+        <div id="hAbility" class="hud-ability"></div>
+      </div>
+    </div>
+    <div class="hud-goal" id="hudGoal">
+      <div class="goal-bar"><i id="hGoalFill"></i></div>
+      <span id="hGoal"></span>
+    </div>
+    <div class="race-bar" id="raceBar">
+      <span id="rTimer" class="race-timer">1:30</span>
+      <span id="rRank" class="race-rank">1</span>
+    </div>
+    <div id="raceBoard"></div>
+    <div id="pwBar" class="pw-bar"></div>
+    <div id="comboMeter" class="combo"><b id="comboN">×3</b><small>COMBO</small><i><s id="comboFill"></s></i></div>
+    <div id="spectate" class="spectate hidden"></div>
+    <button id="btnElev" class="elev-btn hidden"><span>🛗</span><b data-i18n="elev.btn"></b></button>
+    <div id="elevCounter" class="elev-counter hidden"><span id="elevFloor">0</span><small data-i18n="unit.floor"></small></div>
+    <div id="bestTag" data-i18n="hud.bestTag"></div>
+    <div id="lavaSlow" data-i18n="hud.lavaSlow"></div>
+    <div id="banner"><small id="bSmall"></small><b id="bBig"></b><span id="bSub"></span></div>
+    <div id="pop"></div>
+    <div id="countdown"></div>
+  </section>
+
+  <!-- PAUSE -->
+  <section id="pause" class="screen modal hidden">
+    <div class="panel narrow">
+      <h2 data-i18n="pause.title"></h2>
+      <div class="pause-stat"><span id="pFloor">0</span><small id="pBest"></small></div>
+      <button id="btnResume" class="btn btn-play" data-i18n="pause.resume"></button>
+      <button id="btnRestart" class="btn btn-wide" data-i18n="pause.restart"></button>
+      <button id="btnPauseSettings" class="btn btn-wide" data-i18n="menu.settings"></button>
+      <button id="btnQuit" class="btn btn-wide btn-ghost" data-i18n="pause.quit"></button>
+    </div>
+  </section>
+
+  <!-- GAME OVER -->
+  <section id="over" class="screen modal hidden">
+    <div class="panel narrow over-panel">
+      <div id="oMode" class="over-mode"></div>
+      <div id="oTag" class="over-tag"></div>
+      <div class="over-floor"><span id="oFloor">0</span><small data-i18n="unit.floor"></small></div>
+      <div class="over-compare">
+        <div class="cmp-bar"><i id="oBar"></i></div>
+        <p id="oCompare"></p>
+      </div>
+      <dl class="over-coins">
+        <div><dt data-i18n="over.picked"></dt><dd id="oPicked">0</dd></div>
+        <div><dt data-i18n="over.bonus"></dt><dd id="oBonus">0</dd></div>
+        <div class="total"><dt data-i18n="over.earned"></dt><dd><i class="coin"></i><span id="oEarned">0</span></dd></div>
+      </dl>
+      <ul id="oRewards"></ul>
+      <button id="btnTriple" class="btn btn-wide btn-ad"><span>📺</span><span data-i18n="ad.triple"></span></button>
+      <button id="btnAgain" class="btn btn-play" data-i18n="over.again"></button>
+      <button id="btnOverMenu" class="btn btn-wide btn-ghost" data-i18n="pause.quit"></button>
+    </div>
+  </section>
+
+  <!-- RACE RESULT -->
+  <section id="raceOver" class="screen modal hidden">
+    <div class="panel narrow race-panel">
+      <div id="rrTag" class="over-tag"></div>
+      <h2 id="rrTitle" class="race-title"></h2>
+      <ol id="rrList" class="race-list"></ol>
+      <dl class="over-coins">
+        <div id="rrRp" class="rp-row hidden"><dt data-i18n="rr.rp"></dt><dd></dd></div>
+        <div><dt data-i18n="race.rankReward"></dt><dd id="rrRank">0</dd></div>
+        <div><dt data-i18n="over.picked"></dt><dd id="rrPicked">0</dd></div>
+        <div class="total"><dt data-i18n="over.earned"></dt><dd><i class="coin"></i><span id="rrEarned">0</span></dd></div>
+      </dl>
+      <button id="btnRaceTriple" class="btn btn-wide btn-ad"><span>📺</span><span data-i18n="ad.triple"></span></button>
+      <button id="btnRaceAgain" class="btn btn-play" data-i18n="race.again"></button>
+      <button id="btnRaceMenu" class="btn btn-wide btn-ghost" data-i18n="pause.quit"></button>
+    </div>
+  </section>
+
+  <!-- CUSTOMIZE + SHOP -->
+  <section id="coll" class="screen hidden">
+    <div class="coll-top">
+      <button id="btnCollBack" class="icon-btn" data-i18n-aria="common.back"><svg viewBox="0 0 24 24"><path d="M15.5 4L7 12l8.5 8 2-2.2L11.4 12l6.1-5.8z"/></svg></button>
+      <h2 id="collTitle"></h2>
+      <div class="hud-coins"><i class="coin"></i><span id="collCoins">0</span></div>
+    </div>
+    <div id="dragArea"></div>
+    <div class="sheet">
+      <div class="preview-name"><b id="prevName"></b><span id="prevTag"></span></div>
+      <div id="prevAbility" class="prev-ability"></div>
+      <div class="tabs" id="collTabs"></div>
+      <div class="grid" id="collGrid"></div>
+      <div class="sheet-foot"><button id="btnCollAction" class="btn btn-play"></button></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="screen modal hidden">
+    <div class="panel settings-panel">
+      <div class="panel-head"><h2 data-i18n="set.title"></h2><button id="btnSetClose" class="icon-btn" data-i18n-aria="common.close"><svg viewBox="0 0 24 24"><path d="M6.2 4.2L12 10l5.8-5.8 2 2L14 12l5.8 5.8-2 2L12 14l-5.8 5.8-2-2L10 12 4.2 6.2z"/></svg></button></div>
+      <div class="scroll">
+        <h3 data-i18n="set.nick"></h3>
+        <div class="nick-row"><input id="sNick" type="text" maxlength="12" autocomplete="off" spellcheck="false"><button id="btnNickSave" class="btn btn-wide" data-i18n="set.nickSave"></button></div>
+        <p id="sNickMsg" class="nick-msg"></p>
+        <h3 data-i18n="set.lang"></h3>
+        <div class="langs" id="sLang"></div>
+        <h3 data-i18n="set.sound"></h3>
+        <div id="volList"></div>
+        <h3 data-i18n="set.controls"></h3>
+        <label class="row"><span><span data-i18n="set.swap"></span><small data-i18n="set.swapSub"></small></span><input id="sSwap" type="checkbox" class="sw"></label>
+        <label class="row"><span><span data-i18n="set.one"></span><small data-i18n="set.oneSub"></small></span><input id="sOne" type="checkbox" class="sw"></label>
+        <label class="row" id="rowHaptic"><span data-i18n="set.haptics"></span><input id="sHaptic" type="checkbox" class="sw"></label>
+        <label class="row"><span data-i18n="set.shake"></span><input id="sShake" type="checkbox" class="sw"></label>
+        <h3 data-i18n="set.graphics"></h3>
+        <div class="seg" id="sQuality">
+          <button data-q="auto" data-i18n="q.auto"></button><button data-q="low" data-i18n="q.low"></button><button data-q="medium" data-i18n="q.medium"></button><button data-q="high" data-i18n="q.high"></button>
+        </div>
+        <h3 data-i18n="set.data"></h3>
+        <button id="btnReset" class="btn btn-wide btn-danger" data-i18n="set.reset"></button>
+        <p class="credit" data-i18n="set.local"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VERSUS -->
+  <section id="versus" class="screen modal hidden">
+    <div class="panel narrow">
+      <div class="panel-head"><h2 data-i18n="vs.title"></h2><button id="btnVsClose" class="icon-btn" data-i18n-aria="common.close"><svg viewBox="0 0 24 24"><path d="M6.2 4.2L12 10l5.8-5.8 2 2L14 12l5.8 5.8-2 2L12 14l-5.8 5.8-2-2L10 12 4.2 6.2z"/></svg></button></div>
+      <button id="vsAi" class="vs-item"><span class="vs-icon">🤖</span><span class="vs-text"><b data-i18n="vs.ai"></b><small id="vsAiSub"></small></span></button>
+      <button id="vsCasual" class="vs-item"><span class="vs-icon">🌐</span><span class="vs-text"><b data-i18n="vs.casual"></b><small id="vsCasualSub"></small></span></button>
+      <button id="vsRanked" class="vs-item"><span class="vs-icon" id="vsRankIcon">🏆</span><span class="vs-text"><b data-i18n="vs.ranked"></b><small id="vsRankedSub"></small></span></button>
+      <p id="vsStatus" class="credit"></p>
+    </div>
+  </section>
+
+  <!-- MATCHMAKING -->
+  <section id="matching" class="screen modal hidden">
+    <div class="panel narrow match-panel">
+      <h2 id="mtTitle"></h2>
+      <div class="spinner"></div>
+      <p id="mtCount" class="mt-count"></p>
+      <p id="mtSub" class="credit"></p>
+      <button id="btnMtCancel" class="btn btn-wide btn-ghost" data-i18n="confirm.no"></button>
+    </div>
+  </section>
+
+  <!-- ELEVATOR -->
+  <section id="elevator" class="screen modal hidden">
+    <div class="panel narrow">
+      <div class="panel-head"><h2>🛗 <span data-i18n="elev.title"></span></h2><button id="btnElevClose" class="icon-btn" data-i18n-aria="common.close"><svg viewBox="0 0 24 24"><path d="M6.2 4.2L12 10l5.8-5.8 2 2L14 12l5.8 5.8-2 2L12 14l-5.8 5.8-2-2L10 12 4.2 6.2z"/></svg></button></div>
+      <p class="confirm-text" data-i18n="elev.sub"></p>
+      <div id="elevList" class="elev-list"></div>
+      <p class="credit"><i class="coin"></i> <span id="elevCoins">0</span></p>
+    </div>
+  </section>
+
+  <!-- REVIVE -->
+  <section id="revive" class="screen modal hidden">
+    <div class="panel narrow revive-panel">
+      <div class="revive-ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle id="revRing" cx="50" cy="50" r="44"/></svg><span id="revFloor">0</span></div>
+      <h2 data-i18n="rev.title"></h2>
+      <p id="revSub" class="confirm-text"></p>
+      <button id="btnRevCoins" class="btn btn-play revive-coins"><i class="coin"></i><span id="revPrice">0</span></button>
+      <button id="btnRevTicket" class="btn btn-wide"><span>🎟️</span><span id="revTicket"></span></button>
+      <button id="btnRevAd" class="btn btn-wide btn-ad"><span>📺</span><span data-i18n="rev.ad"></span></button>
+      <button id="btnRevNo" class="btn btn-wide btn-ghost" data-i18n="rev.giveUp"></button>
+    </div>
+  </section>
+
+  <!-- DAILY REWARD -->
+  <section id="daily" class="screen modal hidden">
+    <div class="panel narrow">
+      <div class="panel-head"><h2>🎁 <span data-i18n="daily.title"></span></h2><button id="btnDailyClose" class="icon-btn" data-i18n-aria="common.close"><svg viewBox="0 0 24 24"><path d="M6.2 4.2L12 10l5.8-5.8 2 2L14 12l5.8 5.8-2 2L12 14l-5.8 5.8-2-2L10 12 4.2 6.2z"/></svg></button></div>
+      <p class="confirm-text" data-i18n="daily.sub"></p>
+      <div id="dailyGrid" class="daily-grid"></div>
+      <button id="btnDailyClaim" class="btn btn-play" data-i18n="daily.claim"></button>
+      <button id="btnDailyAd" class="btn btn-wide btn-ad hidden"><span>📺</span><span data-i18n="daily.double"></span></button>
+      <p class="credit"><span id="dailyTickets"></span></p>
+    </div>
+  </section>
+
+  <!-- DAILY MISSIONS -->
+  <section id="missions" class="screen modal hidden">
+    <div class="panel narrow">
+      <div class="panel-head"><h2>📋 <span data-i18n="ms2.title"></span></h2><button id="btnMissionsClose" class="icon-btn" data-i18n-aria="common.close"><svg viewBox="0 0 24 24"><path d="M6.2 4.2L12 10l5.8-5.8 2 2L14 12l5.8 5.8-2 2L12 14l-5.8 5.8-2-2L10 12 4.2 6.2z"/></svg></button></div>
+      <p class="confirm-text" data-i18n="ms2.sub"></p>
+      <div id="missionList" class="mission-list"></div>
+      <p id="missionReset" class="credit"></p>
+    </div>
+  </section>
+
+  <!-- RANKING -->
+  <section id="ranking" class="screen modal hidden">
+    <div class="panel narrow rank-panel">
+      <div class="panel-head"><h2>🏆 <span data-i18n="rank.title"></span></h2><button id="btnRankClose" class="icon-btn" data-i18n-aria="common.close"><svg viewBox="0 0 24 24"><path d="M6.2 4.2L12 10l5.8-5.8 2 2L14 12l5.8 5.8-2 2L12 14l-5.8 5.8-2-2L10 12 4.2 6.2z"/></svg></button></div>
+      <div class="tabs" id="rankTabs"><button data-type="floor" data-i18n="rank.floor"></button><button data-type="ta" data-i18n="rank.ta"></button><button data-type="rp" data-i18n="rank.rp"></button><button data-type="hof" data-i18n="rank.hof"></button></div>
+      <p id="hofSub" class="hof-sub hidden"></p>
+      <ol id="rankList" class="rank-list"></ol>
+      <div id="rankMe" class="rank-me"></div>
+      <p id="rankStatus" class="credit"></p>
+    </div>
+  </section>
+
+  <!-- LEAVE AN ONLINE MATCH -->
+  <section id="leave" class="screen modal hidden">
+    <div class="panel narrow">
+      <h2 data-i18n="leave.title"></h2>
+      <p class="confirm-text" data-i18n="leave.text"></p>
+      <button id="btnLeaveYes" class="btn btn-wide btn-danger" data-i18n="leave.yes"></button>
+      <button id="btnLeaveNo" class="btn btn-wide" data-i18n="leave.no"></button>
+    </div>
+  </section>
+
+  <!-- CONFIRM -->
+  <section id="confirm" class="screen modal hidden">
+    <div class="panel narrow">
+      <h2 data-i18n="confirm.title"></h2>
+      <p class="confirm-text" data-i18n="confirm.text"></p>
+      <button id="btnResetYes" class="btn btn-wide btn-danger" data-i18n="confirm.yes"></button>
+      <button id="btnResetNo" class="btn btn-wide" data-i18n="confirm.no"></button>
+    </div>
+  </section>
+
+  <!-- FIRST RUN: NICKNAME -->
+  <section id="nickPick" class="screen modal hidden">
+    <div class="panel narrow nick-panel">
+      <div class="nick-hero">🏷️</div>
+      <h2 data-i18n="nick.title"></h2>
+      <p class="confirm-text" data-i18n="nick.sub"></p>
+      <input id="npInput" class="nick-input" type="text" maxlength="12" autocomplete="off" spellcheck="false" enterkeyhint="done">
+      <p id="npMsg" class="nick-msg"></p>
+      <button id="btnNpOk" class="btn btn-play" data-i18n="nick.start"></button>
+      <button id="btnNpLater" class="btn btn-wide btn-ghost hidden" data-i18n="nick.laterBtn"></button>
+    </div>
+  </section>
+
+  <!-- FIRST RUN: LANGUAGE -->
+  <section id="langPick" class="screen modal hidden">
+    <div class="panel narrow">
+      <h2 class="lang-title">Language · 언어 · 言語 · 语言 · Idioma</h2>
+      <div class="langs big" id="langList"></div>
+      <p class="credit" data-i18n="lang.sub"></p>
+    </div>
+  </section>
+
+  <!-- AD (stand-in until AdMob / H5 ads are connected) -->
+  <div id="adScreen" class="ad-screen hidden">
+    <div class="ad-box">
+      <small class="ad-label">AD</small>
+      <div class="ad-art"><img src="icons/icon-192.png" alt=""></div>
+      <b data-i18n="ad.title"></b>
+      <p data-i18n="ad.placeholder"></p>
+      <span id="adTimer" class="ad-timer"></span>
+      <button id="btnAdClose" class="btn btn-play"></button>
+    </div>
+  </div>
+
+  <!-- above every screen and modal, so messages show on menus too -->
+  <div id="toast"></div>
+
+  <div id="fatal" class="hidden"><div><h2 data-i18n="fatal.title"></h2><p data-i18n="fatal.text"></p></div></div>
+</div>
+
+<!-- STUDIO SPLASH (first screen of every launch) -->
+<div id="splash" class="splash">
+  <div class="splash-glow"></div>
+  <div class="splash-flakes" aria-hidden="true"></div>
+  <div class="splash-mark">
+    <div class="splash-logo-wrap"><img class="splash-logo" src="img/polar-dino.png" alt="" width="148" height="148"><i class="splash-shine"></i></div>
+    <p class="splash-name"><span>POLAR DINO</span></p>
+    <p class="splash-ent">ENTERTAINMENT</p>
+    <i class="splash-rule"></i>
+    <p class="splash-tag">Forged in ice · Made for play</p>
+  </div>
+  <p class="splash-tap" data-i18n="splash.tap"></p>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/bot.js"></script>
+<script src="js/net.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/music.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/save.js"></script>
+<script src="js/ads.js"></script>
+<script src="js/input.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

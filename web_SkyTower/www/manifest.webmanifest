@@ -1,0 +1,49 @@
+{
+  "id": "./",
+  "name": "Sky Tower · Aurora Edition",
+  "short_name": "Sky Aurora",
+  "description": "Climb an endless 3D tower through nine worlds, outrun the rising lava, grab power-ups, chain combos, unlock 43 characters with unique abilities, beat the 60-second Time Attack, and race AI or online rivals in ranked play.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "portrait",
+  "background_color": "#0a1626",
+  "theme_color": "#141a46",
+  "categories": ["games", "entertainment"],
+  "prefer_related_applications": false,
+  "launch_handler": { "client_mode": "focus-existing" },
+  "handle_links": "preferred",
+  "edge_side_panel": {},
+  "icons": [
+    { "src": "icons/icon-96.png", "sizes": "96x96", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Time Attack",
+      "short_name": "Time Attack",
+      "description": "Climb as high as you can in 60 seconds",
+      "url": "./index.html?mode=ta",
+      "icons": [{ "src": "icons/icon-96.png", "sizes": "96x96", "type": "image/png" }]
+    },
+    {
+      "name": "AI Race",
+      "short_name": "Race",
+      "description": "Race four AI rivals for 90 seconds",
+      "url": "./index.html?mode=race",
+      "icons": [{ "src": "icons/icon-96.png", "sizes": "96x96", "type": "image/png" }]
+    }
+  ],
+  "screenshots": [
+    { "src": "screenshots/climb.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Climb the endless sky tower" },
+    { "src": "screenshots/race.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Race four rivals" },
+    { "src": "screenshots/worlds.jpg", "sizes": "1080x1920", "type": "image/jpeg", "form_factor": "narrow", "label": "Nine worlds up to World's End" },
+    { "src": "screenshots/wide.jpg", "sizes": "1920x1080", "type": "image/jpeg", "form_factor": "wide", "label": "Outrun the rising lava" }
+  ]
+}
