@@ -247,7 +247,6 @@
     scene.resetRun(seed);
     S.Save.data.runs++;
     G.revives = 0;
-    G.adRevived = false;
     G.coinRevived = false;
     beginHud('solo');
     G.state = 'play';
@@ -319,7 +318,6 @@
     S.Save.save();
     if (newBest) submitBest();
     G.missionEvent('ta', floor);
-    countGame();
     G.state = 'over';
     input.enabled = false;
     input.reset();
@@ -329,7 +327,7 @@
   G.again = () => (online() ? G.startOnline(G.mode) : G.startRace());
 
   // ---------- elevator ----------
-  // via: 'coins' (default) | 'ticket' (daily-gift pass, floor 30) | 'free' (after a rewarded ad)
+  // via: 'coins' (default) | 'ticket' (daily-gift pass, first stop)
   const canElevate = () => G.mode === 'solo' && G.state === 'play' && !sim.started && sim.startFloor === 0;
   G.elevator = (f, via) => {
     const e = S.ELEVATOR.find((x) => x.floor === f), d = S.Save.data;
@@ -337,7 +335,7 @@
     if (via === 'ticket') {
       if (f !== S.ELEV_FREE || d.tickets.elev30 < 1) return;
       d.tickets.elev30--;
-    } else if (via !== 'free') {
+    } else {
       if (d.coins < e.price) return;
       d.coins -= e.price;
     }
@@ -352,16 +350,6 @@
     scene.elevatorStart(fromY, sim.p.y, sim.p.x);
     audio.play('elevHum');
     G.vibrate(30);
-  };
-
-  G.elevatorAd = async () => {
-    if (!canElevate()) return;
-    input.enabled = false;
-    input.reset();
-    const ok = await S.Ads.rewarded('elevator_free');
-    input.enabled = G.state === 'play';
-    if (!ok) { ui.toast(t('ad.fail'), 1800); return; }
-    G.elevator(S.ELEV_FREE, 'free');
   };
 
   function elevatorDone() {
@@ -563,7 +551,6 @@
       syncProfile(prof);
     }
     S.Save.save();
-    countGame();
     G.state = 'over';
     sim.started = false;
     input.enabled = false;
@@ -601,14 +588,14 @@
 
   // ---------- revive (solo) ----------
   // After a fall the player may come back on the floor they reached: pay coins (pricier the higher
-  // the floor; once per run), spend a revive pass, or watch an ad (once per run).
+  // the floor; once per run) or spend a revive pass.
   const REVIVE_T = 8, REVIVE_MIN_FLOOR = 5;
   function reviveOffer() {
     const d = S.Save.data, floor = sim.floor;
     if (G.mode !== 'solo' || floor < REVIVE_MIN_FLOOR) return null;
     const price = S.revivePrice(floor);
-    const o = { floor, price, coinUsed: !!G.coinRevived, coinsOk: !G.coinRevived && d.coins >= price, tickets: d.tickets.revive, adOk: !G.adRevived };
-    return o.coinsOk || o.tickets || o.adOk ? o : null;
+    const o = { floor, price, coinUsed: !!G.coinRevived, coinsOk: !G.coinRevived && d.coins >= price, tickets: d.tickets.revive };
+    return o.coinsOk || o.tickets ? o : null;
   }
 
   function endSoloRun() {
@@ -617,21 +604,12 @@
     finishRun(true);
   }
 
-  G.reviveWith = async (how) => {
-    if (G.state !== 'revive' || G.reviveBusy) return;
+  G.reviveWith = (how) => {
+    if (G.state !== 'revive') return;
     const d = S.Save.data, o = reviveOffer();
     if (!how || !o) return endSoloRun();
     if (how === 'coins' && !o.coinsOk) return;
     if (how === 'ticket' && !o.tickets) return;
-    if (how === 'ad') {
-      if (!o.adOk) return;
-      G.reviveBusy = true;
-      const ok = await S.Ads.rewarded('revive');
-      G.reviveBusy = false;
-      if (G.state !== 'revive') return;
-      if (!ok) { ui.toast(t('ad.fail'), 1800); G.revT = Math.max(G.revT, 4); return; }
-      G.adRevived = true;
-    }
     ui.overlay('revive', false);
     if (!sim.revive()) return endSoloRun(); // nothing to stand on: nothing is charged
     if (how === 'coins') { d.coins -= o.price; G.coinRevived = true; }
@@ -649,40 +627,6 @@
     updateHud();
   };
 
-  // ---------- rewarded / between-games ads ----------
-  G.tripleCoins = async (btn) => {
-    const earned = +btn.dataset.earned || 0;
-    if (earned <= 0 || btn.disabled) return;
-    btn.disabled = true;
-    const ok = await S.Ads.rewarded('triple_coins');
-    if (!ok) { btn.disabled = false; ui.toast(t('ad.fail'), 1800); return; }
-    const d = S.Save.data;
-    d.coins += earned * 2;
-    S.Save.save();
-    btn.dataset.earned = 0;
-    btn.classList.add('hidden');
-    document.getElementById(btn.id === 'btnTriple' ? 'oEarned' : 'rrEarned').textContent = (earned * 3).toLocaleString();
-    ui.toast(t('ad.tripled', { n: (earned * 2).toLocaleString() }), 2000);
-    audio.play('reward');
-    scene.celebrate([1, 0.82, 0.3]);
-  };
-
-  // Every 7–10 finished games an interstitial plays when the player leaves the result screen.
-  const countGame = () => { S.Save.data.gamesSinceAd++; S.Save.save(); };
-  G.afterGame = async (next) => {
-    if (G.adPending) return;
-    const d = S.Save.data;
-    if (d.gamesSinceAd >= d.adEvery) {
-      G.adPending = true;
-      d.gamesSinceAd = 0;
-      d.adEvery = S.AD_EVERY[0] + Math.floor(Math.random() * (S.AD_EVERY[1] - S.AD_EVERY[0] + 1));
-      S.Save.save();
-      await S.Ads.interstitial('between_games');
-      G.adPending = false;
-    }
-    next();
-  };
-
   // ---------- daily gift ----------
   G.claimDaily = () => {
     const d = S.Save.data, info = S.dailyInfo(d);
@@ -696,26 +640,6 @@
     audio.play('reward');
     scene.celebrate([1, 0.8, 0.3]);
     G.vibrate(40);
-    ui.openDaily();
-    ui.refreshMenu();
-  };
-
-  // Watch an ad after claiming: today's gift once more (once a day).
-  G.doubleDaily = async () => {
-    const d = S.Save.data, today = S.today();
-    if (d.daily.last !== today || d.daily.doubled === today || G.dailyAdBusy) return;
-    G.dailyAdBusy = true;
-    const ok = await S.Ads.rewarded('daily_double');
-    G.dailyAdBusy = false;
-    if (!ok) { ui.toast(t('ad.fail'), 1800); return; }
-    const r = S.DAILY[(d.daily.streak - 1) % S.DAILY.length];
-    d.daily.doubled = today;
-    if (r.coins) d.coins += r.coins;
-    if (r.elev30) d.tickets.elev30 += r.elev30;
-    if (r.revive) d.tickets.revive += r.revive;
-    S.Save.save();
-    audio.play('reward');
-    scene.celebrate([1, 0.8, 0.3]);
     ui.openDaily();
     ui.refreshMenu();
   };
@@ -829,9 +753,9 @@
     S.Save.save();
     if (newBest) submitBest();
     G.missionEvent('climb', floor, true);
+    if (showResult) G.missionEvent('runs', 1, true);
+    S.Save.save();
     if (showResult) {
-      G.missionEvent('runs', 1, true);
-      countGame();
       ui.gameOver({ floor, prevBest, newBest, picked, bonus, earned, rewards: G.rewards });
     }
   }
@@ -872,7 +796,6 @@
     G.missionEvent('race', 1, true);
     if (rank === 1) G.missionEvent('win', 1, true);
     S.Save.save();
-    countGame();
     G.state = 'over';
     input.enabled = false;
     input.reset();
@@ -1121,7 +1044,7 @@
         }
       }
     }
-    if (G.state === 'revive' && !S.Ads.busy) {
+    if (G.state === 'revive') {
       G.revT -= dt;
       ui.reviveTimer(G.revT / REVIVE_T);
       if (G.revT <= 0) G.reviveWith(null);
@@ -1197,7 +1120,6 @@
     if (cap.App && cap.App.addListener) {
       cap.App.addListener('backButton', () => {
         const open = (id) => !document.getElementById(id).classList.contains('hidden');
-        if (S.Ads.busy) return; // an ad is showing: it closes itself
         if (open('nickPick')) return; // a nickname is required before going on
         if (open('leave')) ui.overlay('leave', false);
         else if (online() && G.state !== 'over' && G.state !== 'matching' && G.state !== 'menu') ui.overlay('leave', true);
@@ -1227,7 +1149,6 @@
   sim.reset(seed0, 0, loadout());
   scene.resetRun(seed0);
   ui.applyLanguage();
-  S.Ads.init();
 
   // Studio splash: first thing on every launch. A tap (needed anyway before phones allow sound)
   // plays the studio sting and dissolves into the game. Automated runs skip it.

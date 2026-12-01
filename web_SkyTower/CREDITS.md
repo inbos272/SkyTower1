@@ -29,7 +29,6 @@ Sky Tower에 들어간 모든 그림·소리·음악·코드의 출처를 정리
 - 게임과 서버 코드는 모두 이 프로젝트를 위해 작성했습니다. 외부 JavaScript 라이브러리를 쓰지 않습니다.
 - 서버: Cloudflare Workers / Durable Objects(호스팅 서비스) 위에서 돌아갑니다. 쓰는 것은 플랫폼 API뿐이고, 포함된 코드는 없습니다.
 - 앱 패키징 도구: PWABuilder(Trusted Web Activity)나 Capacitor(MIT 라이선스)를 쓸 수 있습니다. 둘 다 앱 껍데기를 만드는 도구이며 게임 콘텐츠에는 저작권을 주장하지 않습니다.
-- 광고: Google AdMob / AdSense 게임 광고는 Google 서비스 약관을 따릅니다.
 
 ## 6. 상표 — 출시 전에 직접 확인할 것
 - **게임 이름:** "Sky Tower"는 일반적인 단어 조합이라 같은 이름의 앱이 있을 수 있습니다.

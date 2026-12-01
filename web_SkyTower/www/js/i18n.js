@@ -190,7 +190,6 @@
   a('elev.sub', '코인을 내고 높은 층에서 시작해요. 층수 보너스는 도착한 층부터 쌓여요.', 'Pay coins to start higher up. Floor bonus counts from where you arrive.', 'コインを払って高い階から開始。階数ボーナスは到着階から加算。', '花费金币从更高楼层开始。楼层奖励从到达楼层起计算。', 'Paga para empezar más arriba. El bono de pisos cuenta desde la llegada.');
   a('elev.arrive', '{f}층 도착!', 'Arrived at floor {f}!', '{f}階に到着！', '到达{f}层！', '¡Llegaste al piso {f}!');
   a('elev.ticket', '이용권으로 {f}층 ({n}장)', 'Floor {f} with a pass ({n})', 'チケットで{f}階（{n}枚）', '用电梯券去{f}层（{n}张）', 'Piso {f} con pase ({n})');
-  a('elev.ad', '광고 보고 {f}층', 'Watch an ad: floor {f}', '広告を見て{f}階へ', '看广告去{f}层', 'Mira un anuncio: piso {f}');
   a('menu.tag', '용암보다 빠르게!', 'Outclimb the lava!', '溶岩より速く！', '比熔岩更快！', '¡Más rápido que la lava!');
   a('env.hell', '지옥', 'Inferno', '地獄', '地狱', 'Infierno');
   a('env.heaven', '천국', 'Heaven', '天国', '天堂', 'Cielo');
@@ -202,7 +201,6 @@
   a('step.sub', '발판이 좁아지고 간격과 용암 속도가 늘어나요', 'Narrower platforms, wider gaps, faster lava', '足場が狭く、間隔が広く、溶岩が速く', '平台更窄、间距更大、熔岩更快', 'Plataformas estrechas, huecos mayores, lava más rápida');
 
   // ---- timer attack ----
-  a('daily.double', '광고 보고 한 번 더 받기', 'Watch an ad: get it again', '広告を見てもう一度受け取る', '看广告再领一次', 'Mira un anuncio: recíbelo otra vez');
   a('ta.title','타임 어택', 'TIME ATTACK', 'タイムアタック', '计时挑战', 'CONTRARRELOJ');
   a('ta.sub', '60초 · 최고 {f}', '60 s · best {f}', '60秒・ベスト{f}', '60秒 · 最佳{f}', '60 s · récord {f}');
   a('ta.goal', '{s}초 안에 최대한 높이!', 'As high as you can in {s} s!', '{s}秒でできるだけ高く！', '{s}秒内爬得越高越好！', '¡Lo más alto posible en {s} s!');
@@ -261,7 +259,6 @@
   a('rev.title', '부활할까요?', 'Revive?', '復活しますか？', '要复活吗？', '¿Revivir?');
   a('rev.sub', '{f}층에서 바로 이어서 올라가요', 'Continue right from floor {f}', '{f}階からそのまま続行', '从{f}层继续攀登', 'Sigue desde el piso {f}');
   a('rev.ticket', '부활권 사용 ({n}장)', 'Use a revive pass ({n})', '復活チケットを使う（{n}枚）', '使用复活券（{n}张）', 'Usar pase de revivir ({n})');
-  a('rev.ad', '광고 보고 부활', 'Watch an ad to revive', '広告を見て復活', '看广告复活', 'Mira un anuncio y revive');
   a('rev.giveUp', '그만하기', 'No thanks', 'やめる', '放弃', 'No, gracias');
   a('rev.done', '부활!', 'Revived!', '復活！', '复活！', '¡Reviviste!');
 
@@ -292,16 +289,6 @@
   a('hof.masterBadge', '👑 마스터 {v} RP', '👑 Master {v} RP', '👑 マスター {v} RP', '👑 大师 {v} RP', '👑 Maestro {v} RP');
   a('hof.mine', '내 기록 · 최고 {f}층 / {need}층 · 최고 {rp} RP / {needRp} RP', 'You · best {f} / {need} floors · peak {rp} / {needRp} RP', '自分・最高{f}/{need}階・最高{rp}/{needRp} RP', '我 · 最高{f}/{need}层 · 最高{rp}/{needRp} RP', 'Tú · mejor {f}/{need} pisos · máx. {rp}/{needRp} RP');
   a('hof.in', '🎉 명예의 전당에 올랐어요!', '🎉 You are in the Hall of Fame!', '🎉 殿堂入りしました！', '🎉 你已入选名人堂！', '🎉 ¡Estás en el Salón de la fama!');
-
-  // ---- ads ----
-  a('ad.triple', '광고 보고 코인 3배', 'Watch an ad: 3× coins', '広告を見てコイン3倍', '看广告金币×3', 'Mira un anuncio: monedas ×3');
-  a('ad.tripled', '코인 3배! +{n}', '3× coins! +{n}', 'コイン3倍！+{n}', '金币×3！+{n}', '¡Monedas ×3! +{n}');
-  a('ad.title', '광고', 'Advertisement', '広告', '广告', 'Anuncio');
-  a('ad.placeholder', '광고가 연결되면 이 자리에 광고가 나와요.', 'A real ad will play here once ads are connected.', '広告を接続すると、ここに広告が表示されます。', '接入广告后，这里会播放广告。', 'Aquí se mostrará un anuncio cuando estén conectados.');
-  a('ad.wait', '{s}초 후 닫을 수 있어요', 'Close in {s}s', 'あと{s}秒で閉じられます', '{s}秒后可关闭', 'Cerrar en {s} s');
-  a('ad.claim', '보상 받기', 'Get reward', '報酬を受け取る', '领取奖励', 'Recibir premio');
-  a('ad.close', '닫기', 'Close', '閉じる', '关闭', 'Cerrar');
-  a('ad.fail', '지금은 광고를 볼 수 없어요', 'No ad available right now', '今は広告を表示できません', '暂时没有可用广告', 'No hay anuncios ahora');
 
   // ---- abilities: name, description ----
   const ab = (id, names, descs) => { a('ab.' + id, ...names); a('abd.' + id, ...descs); };

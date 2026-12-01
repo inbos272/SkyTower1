@@ -15,7 +15,6 @@
     skins: ['default'], themes: ['classic'], skin: 'default', theme: 'classic',
     claimed: [], seen: {},
     daily: { last: '', streak: 0 }, tickets: { elev30: 0, revive: 0 },
-    gamesSinceAd: 0, adEvery: 0,
     settings: {
       vol: { master: 0.9, bgm: 0.55, jump: 0.8, land: 0.7, coin: 0.75, collapse: 0.8, warn: 0.8, over: 0.8, fx: 0.8 },
       quality: 'auto', haptics: true, swap: false, oneHand: false, shake: true,
@@ -69,7 +68,8 @@
         d.daily = Object.assign(defaults().daily, o.daily || {});
         d.tickets = Object.assign(defaults().tickets, o.tickets || {});
       }
-      if (!d.adEvery) d.adEvery = S.AD_EVERY[0] + Math.floor(Math.random() * (S.AD_EVERY[1] - S.AD_EVERY[0] + 1));
+      delete d.gamesSinceAd; // ad counters from older versions
+      delete d.adEvery;
       if (!d.skins.includes('default')) d.skins.push('default');
       if (!d.themes.includes('classic')) d.themes.push('classic');
       if (!S.SKINS.some((s) => s.id === d.skin && d.skins.includes(s.id))) d.skin = 'default';
@@ -95,7 +95,7 @@
       // wins, rankings, hall of fame, the name's claim) is erased on the server too: the game asks
       // the server to forget this device (forgetPending, retried until it succeeds).
       // The daily calendar stays, so a reset can't be used to claim today's gift twice.
-      for (const k of ['settings', 'lang', 'nick', 'pid', 'daily', 'missions', 'adEvery', 'nickChosen']) this.data[k] = old[k];
+      for (const k of ['settings', 'lang', 'nick', 'pid', 'daily', 'missions', 'nickChosen']) this.data[k] = old[k];
       this.data.nickOk = false;    // the name is released with the record; claimed again later
       this.data.forgetPending = true;
       this.save();

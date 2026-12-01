@@ -24,7 +24,7 @@ function seed(lang) {
     v: 1, coins: 12345678, best: 5123, runs: 40, lang, raceWins: 12, racePlays: 30, nick: 'ＷＷＷＷＷＷＷＷＷＷＷＷ', pid: 'pid-layout-0000',
     casualWins: 9, rp: 2730, tier: 'master', nickChosen: true, nickOk: true, placed: true, placeN: 5,
     skins: ['default'], themes: ['classic'], skin: 'default', theme: 'classic', claimed: [], seen: { 1: 1, 2: 1, 3: 1, 4: 1, 5: 1 },
-    daily: { last: '2000-01-01', streak: 0 }, tickets: { elev30: 3, revive: 2 }, gamesSinceAd: 0, adEvery: 9,
+    daily: { last: '2000-01-01', streak: 0 }, tickets: { elev30: 3, revive: 2 },
   };
   localStorage.setItem('omf_skytower_v1', JSON.stringify(save));
   localStorage.setItem('omf_skytower_v1_bak', JSON.stringify(save));
@@ -166,12 +166,6 @@ async function check(w, h, label, lang) {
     reachable('ranking ' + type, m);
   }
   close('ranking');
-  // ad stand-in
-  doc.getElementById('adScreen').classList.remove('hidden');
-  run(1);
-  audit('ad', doc.getElementById('adScreen'));
-  reachable('ad', doc.getElementById('adScreen'));
-  doc.getElementById('adScreen').classList.add('hidden');
   // shop
   G.ui.openColl('shop'); run(2);
   audit('shop', doc.getElementById('coll'));

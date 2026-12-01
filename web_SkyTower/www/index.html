@@ -127,7 +127,6 @@
         <div class="total"><dt data-i18n="over.earned"></dt><dd><i class="coin"></i><span id="oEarned">0</span></dd></div>
       </dl>
       <ul id="oRewards"></ul>
-      <button id="btnTriple" class="btn btn-wide btn-ad"><span>📺</span><span data-i18n="ad.triple"></span></button>
       <button id="btnAgain" class="btn btn-play" data-i18n="over.again"></button>
       <button id="btnOverMenu" class="btn btn-wide btn-ghost" data-i18n="pause.quit"></button>
     </div>
@@ -145,7 +144,6 @@
         <div><dt data-i18n="over.picked"></dt><dd id="rrPicked">0</dd></div>
         <div class="total"><dt data-i18n="over.earned"></dt><dd><i class="coin"></i><span id="rrEarned">0</span></dd></div>
       </dl>
-      <button id="btnRaceTriple" class="btn btn-wide btn-ad"><span>📺</span><span data-i18n="ad.triple"></span></button>
       <button id="btnRaceAgain" class="btn btn-play" data-i18n="race.again"></button>
       <button id="btnRaceMenu" class="btn btn-wide btn-ghost" data-i18n="pause.quit"></button>
     </div>
@@ -236,7 +234,6 @@
       <p id="revSub" class="confirm-text"></p>
       <button id="btnRevCoins" class="btn btn-play revive-coins"><i class="coin"></i><span id="revPrice">0</span></button>
       <button id="btnRevTicket" class="btn btn-wide"><span>🎟️</span><span id="revTicket"></span></button>
-      <button id="btnRevAd" class="btn btn-wide btn-ad"><span>📺</span><span data-i18n="rev.ad"></span></button>
       <button id="btnRevNo" class="btn btn-wide btn-ghost" data-i18n="rev.giveUp"></button>
     </div>
   </section>
@@ -248,7 +245,6 @@
       <p class="confirm-text" data-i18n="daily.sub"></p>
       <div id="dailyGrid" class="daily-grid"></div>
       <button id="btnDailyClaim" class="btn btn-play" data-i18n="daily.claim"></button>
-      <button id="btnDailyAd" class="btn btn-wide btn-ad hidden"><span>📺</span><span data-i18n="daily.double"></span></button>
       <p class="credit"><span id="dailyTickets"></span></p>
     </div>
   </section>
@@ -317,18 +313,6 @@
     </div>
   </section>
 
-  <!-- AD (stand-in until AdMob / H5 ads are connected) -->
-  <div id="adScreen" class="ad-screen hidden">
-    <div class="ad-box">
-      <small class="ad-label">AD</small>
-      <div class="ad-art"><img src="icons/icon-192.png" alt=""></div>
-      <b data-i18n="ad.title"></b>
-      <p data-i18n="ad.placeholder"></p>
-      <span id="adTimer" class="ad-timer"></span>
-      <button id="btnAdClose" class="btn btn-play"></button>
-    </div>
-  </div>
-
   <!-- above every screen and modal, so messages show on menus too -->
   <div id="toast"></div>
 
@@ -360,7 +344,6 @@
 <script src="js/music.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/save.js"></script>
-<script src="js/ads.js"></script>
 <script src="js/input.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/main.js"></script>

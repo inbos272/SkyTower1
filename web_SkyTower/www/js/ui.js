@@ -58,15 +58,11 @@
       $('btnDaily').onclick = () => this.openDaily();
       $('btnDailyClose').onclick = () => this.overlay('daily', false);
       $('btnDailyClaim').onclick = () => G.claimDaily();
-      $('btnDailyAd').onclick = () => G.doubleDaily();
       $('btnRank').onclick = () => this.openRanking('floor');
       $('btnRankClose').onclick = () => this.overlay('ranking', false);
       for (const b of $('rankTabs').children) b.onclick = () => this.openRanking(b.dataset.type);
-      $('btnTriple').onclick = () => G.tripleCoins($('btnTriple'));
-      $('btnRaceTriple').onclick = () => G.tripleCoins($('btnRaceTriple'));
       $('btnRevCoins').onclick = () => G.reviveWith('coins');
       $('btnRevTicket').onclick = () => G.reviveWith('ticket');
-      $('btnRevAd').onclick = () => G.reviveWith('ad');
       $('btnRevNo').onclick = () => G.reviveWith(null);
       $('btnCustom').onclick = () => this.openColl('custom');
       $('btnShop').onclick = () => this.openColl('shop');
@@ -79,14 +75,13 @@
       $('btnRestart').onclick = () => G.restart();
       $('btnPauseSettings').onclick = () => this.openSettings();
       $('btnQuit').onclick = () => G.toMenu(true);
-      // Leaving a result screen is where the occasional between-games ad may play.
-      $('btnAgain').onclick = () => G.afterGame(() => (G.mode === 'ta' ? G.startTA() : G.startRun()));
+      $('btnAgain').onclick = () => (G.mode === 'ta' ? G.startTA() : G.startRun());
       $('btnTA').onclick = () => G.startTA();
       $('btnMissions').onclick = () => this.openMissions();
       $('btnMissionsClose').onclick = () => this.overlay('missions', false);
-      $('btnOverMenu').onclick = () => G.afterGame(() => G.toMenu(false));
-      $('btnRaceAgain').onclick = () => G.afterGame(() => G.again());
-      $('btnRaceMenu').onclick = () => G.afterGame(() => G.toMenu(false));
+      $('btnOverMenu').onclick = () => G.toMenu(false);
+      $('btnRaceAgain').onclick = () => G.again();
+      $('btnRaceMenu').onclick = () => G.toMenu(false);
       $('btnCollBack').onclick = () => G.toMenu(false);
       $('btnCollAction').onclick = () => this.collAction();
       $('btnSetClose').onclick = () => this.closeSettings();
@@ -354,8 +349,6 @@
       btn.disabled = !info.can;
       btn.textContent = info.can ? t('daily.claim') : t('daily.claimed');
       $('dailyTickets').textContent = t('daily.have', { e: d.tickets.elev30, r: d.tickets.revive, f: S.ELEV_FREE });
-      // Once today's gift is taken: one more of the same for watching an ad (once a day).
-      $('btnDailyAd').classList.toggle('hidden', info.can || d.daily.doubled === S.today());
       this.overlay('daily', true);
     }
 
@@ -453,7 +446,6 @@
       $('btnRevCoins').classList.toggle('hidden', o.coinUsed); // one coin revive per run
       $('btnRevTicket').classList.toggle('hidden', !o.tickets);
       $('revTicket').textContent = t('rev.ticket', { n: o.tickets });
-      $('btnRevAd').classList.toggle('hidden', !o.adOk);
       this.reviveTimer(1);
       this.overlay('revive', true);
     }
@@ -518,7 +510,6 @@
       };
       const f0 = S.ELEV_FREE;
       if (d.tickets.elev30 > 0) special('ticket', '🎟️', t('elev.ticket', { n: d.tickets.elev30, f: f0 }), () => this.G.elevator(f0, 'ticket'));
-      special('btn-ad', '📺', t('elev.ad', { f: f0 }), () => this.G.elevatorAd());
       for (const e of S.ELEVATOR) {
         const b = document.createElement('button');
         b.className = 'elev-row';
@@ -854,7 +845,6 @@
       $('rrRank').textContent = '+' + r.rankReward;
       $('rrPicked').textContent = '+' + r.picked;
       $('rrEarned').textContent = r.earned.toLocaleString();
-      this.tripleButton($('btnRaceTriple'), r.earned);
       // Ranked: rank-point change and promotions.
       const rp = $('rrRp');
       if (r.rp) {
@@ -884,14 +874,6 @@
       this.show('raceOver', true);
     }
 
-    // One "watch an ad for 3× coins" offer per result screen.
-    tripleButton(btn, earned) {
-      btn.dataset.earned = earned;
-      btn.disabled = false;
-      btn.classList.toggle('hidden', earned <= 0);
-      btn.lastElementChild.textContent = t('ad.triple');
-    }
-
     // ---- game over ----
     gameOver(r) {
       $('oFloor').textContent = '0';
@@ -902,7 +884,6 @@
       $('oPicked').textContent = r.picked;
       $('oBonus').textContent = r.bonus;
       $('oEarned').textContent = r.earned.toLocaleString();
-      this.tripleButton($('btnTriple'), r.earned);
       const bar = $('oBar');
       bar.style.width = '0';
       const maxv = Math.max(r.floor, r.prevBest, 1);
